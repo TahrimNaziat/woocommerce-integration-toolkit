@@ -15,9 +15,10 @@ PHP 8.1+ CLI; no dependencies or API keys. From the root:
 ```sh
 php -l ingest.php
 php tests/ingest.php
+php tests/concurrency.php
 ```
 
-The acceptance fixture ingests 30 synthetic orders twice and verifies exactly 30 records remain. Other tests cover bad signatures, invalid values, PII minimization, out-of-order events, conflicts and corrupted state. Tests create and remove a disposable private directory.
+The acceptance fixture ingests 30 synthetic orders twice and verifies exactly 30 records remain. Other tests cover bad signatures, invalid values, PII minimization, out-of-order events, conflicts and corrupted state. Tests create and remove a disposable private directory. The concurrency fixture launches four PHP processes against a shared local state file, verifies 120 initial deliveries retain exactly 30 orders, then checks mixed-version replay. All three assertions passed in each of three independent runs; this requires CLI process creation.
 
 ## Integrating safely
 
@@ -25,7 +26,7 @@ This is a library, not a deployable public HTTP endpoint. An adapter must use th
 
 ## Limitations and production roadmap
 
-File-backed state suits a small demonstration on a single local filesystem, not production-scale ingestion. Advisory locking and atomic rename are not crash-durability guarantees. No public endpoint, background queue, outbound synchronization, retries, deletion/refund handling, REST reconciliation, concurrency stress test or real WooCommerce integration test is included. HMAC authenticates a payload but does not establish freshness; timestamps here prevent older versions from overwriting newer snapshots, not every possible replay. Production needs a transactional database, per-shop unique keys, an inbox/outbox, delivery retry/dead-letter policy, monitoring, secrets rotation and integration tests. A same-second version conflict may be legitimate. The projection is not a financial ledger.
+File-backed state suits a small demonstration on a single local filesystem, not production-scale ingestion. Advisory locking and atomic rename are not crash-durability guarantees. No public endpoint, background queue, outbound synchronization, retries, deletion/refund handling, REST reconciliation, large-scale load test or real WooCommerce integration test is included. HMAC authenticates a payload but does not establish freshness; timestamps here prevent older versions from overwriting newer snapshots, not every possible replay. Production needs a transactional database, per-shop unique keys, an inbox/outbox, delivery retry/dead-letter policy, monitoring, secrets rotation and integration tests. A same-second version conflict may be legitimate. The projection is not a financial ledger.
 
 This is a newly developed portfolio sample, not a previous client project.
 
